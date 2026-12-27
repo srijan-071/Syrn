@@ -64,6 +64,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     product.colorways[0]?.id ?? ""
   );
   const [quickOpen, setQuickOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
 
   const activeColorway =
@@ -85,13 +86,13 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     primaryImg?.url,
     primaryImg?.cloudinaryUrl,
     primaryImg?.cloudinaryPublicId,
-    900
+    480
   );
   const secondaryUrl = getOptimizedImageUrl(
     secondaryImg?.url,
     secondaryImg?.cloudinaryUrl,
     secondaryImg?.cloudinaryPublicId,
-    900
+    480
   );
 
   const activeVariants = useMemo(() => {
@@ -119,6 +120,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <article className="group flex flex-col">
       <div
         className="relative aspect-[2/3] w-full overflow-hidden bg-[#E8DDD2]/50"
+        onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setQuickOpen(false)}
       >
         <Link href={productHref} className="block relative w-full h-full">
@@ -129,9 +131,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 alt={primaryImg?.altText || product.title}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className="object-cover object-top transition-opacity duration-500 group-hover:opacity-0"
+                className={`object-cover object-top transition-opacity duration-500 ${
+                  hovered && secondaryUrl ? "group-hover:opacity-0" : ""
+                }`}
               />
-              {secondaryUrl && (
+              {hovered && secondaryUrl && (
                 <Image
                   src={secondaryUrl}
                   alt={secondaryImg?.altText || `${product.title} alternate view`}

@@ -738,14 +738,14 @@ rodeo_desk, rodeo_mob = pick_pair(camp_5, "hero-d", "hero-m", hero_desk)
 social_tiles = [
     "https://syrn.com/cdn/shop/files/archive-2601-fts-s01-m-shot04-1380.jpg?v=1797049924",
     "https://syrn.com/cdn/shop/files/archive-2602-sowtk-s01-m-shot02-046.jpg?v=1797049947",
-    "https://syrn.com/cdn/shop/files/archive-2603-msnack-s01a-card-shot02-0157.jpg?v=1797049970",
+    "https://syrn.com/cdn/shop/files/archive-2601-fts-s04a-card-shot07-2739.jpg?v=1797049924",
     "https://syrn.com/cdn/shop/files/archive-2603-dwmyn-s01-m-shot01-00731.jpg?v=1797049993",
     "https://syrn.com/cdn/shop/files/archive-2603-spring-s01-m-shot02-0575.jpg?v=1797050000",
     "https://syrn.com/cdn/shop/files/archive-2605-chtm-s03a-card-film-16460021.jpg?v=1797086867",
 ]
 
-hero_poster_desk = "https://syrn.com/cdn/shop/files/preview_images/83f7aba078a740e9bdeedb553d1bc3ad.thumbnail.0000000000.jpg?v=1797024131&width=3840"
-hero_poster_mob = "https://syrn.com/cdn/shop/files/preview_images/b163fcbcda7d4cfbb97306a85e353350.thumbnail.0000000000.jpg?v=1797024266&width=2160"
+hero_poster_desk = "https://syrn.com/cdn/shop/files/preview_images/83f7aba078a740e9bdeedb553d1bc3ad.thumbnail.0000000000.jpg?v=1797024131&width=1280"
+hero_poster_mob = "https://syrn.com/cdn/shop/files/preview_images/b163fcbcda7d4cfbb97306a85e353350.thumbnail.0000000000.jpg?v=1797024266&width=900"
 hero_video_desk = next((u for u in home_videos if "83f7aba078a740e9bdeedb553d1bc3ad" in u), home_videos[0] if home_videos else None)
 hero_video_mob = next((u for u in home_videos if "b163fcbcda7d4cfbb97306a85e353350" in u), hero_video_desk)
 

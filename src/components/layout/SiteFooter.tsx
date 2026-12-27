@@ -67,6 +67,8 @@ export function SiteFooter() {
               <div className="flex border-b border-[#F8F5F0]/40 focus-within:border-[#C49B98] transition-colors">
                 <input
                   id="footer-newsletter"
+                  name="email"
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}

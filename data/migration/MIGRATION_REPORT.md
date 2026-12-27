@@ -2,7 +2,7 @@
 
 **Source:** https://syrn.com/  
 **Target:** https://syrnstyle.shop/  
-**Timestamp:** 2026-12-26T17:44:23.639Z
+**Timestamp:** 2026-12-27T05:19:14.327Z
 
 | Metric | Source (syrn.com) | Destination (PostgreSQL) | Delta / Missing |
 |---|---:|---:|---:|

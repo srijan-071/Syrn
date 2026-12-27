@@ -21,10 +21,11 @@ export function getOptimizedImageUrl(
 
   const normalized = url.startsWith("//") ? `https:${url}` : url;
   if (normalized.includes("cdn.shopify.com") || normalized.includes("syrn.com/cdn/shop")) {
-    const sep = normalized.includes("?") ? "&" : "?";
-    if (!normalized.includes("width=")) {
-      return `${normalized}${sep}width=${width}`;
+    if (/[?&]width=\d+/.test(normalized)) {
+      return normalized.replace(/([?&])width=\d+/, `$1width=${width}`);
     }
+    const sep = normalized.includes("?") ? "&" : "?";
+    return `${normalized}${sep}width=${width}`;
   }
   return normalized;
 }

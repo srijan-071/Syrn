@@ -295,7 +295,7 @@ export function ProductDetailClient({
               const thumbUrl =
                 med.mediaType === "VIDEO"
                   ? med.previewImageUrl || ""
-                  : getOptimizedImageUrl(med.url, med.cloudinaryUrl, med.cloudinaryPublicId, 200);
+                  : getOptimizedImageUrl(med.url, med.cloudinaryUrl, med.cloudinaryPublicId, 150);
               const active = idx === activeMediaIdx;
               return (
                 <button
@@ -373,7 +373,7 @@ export function ProductDetailClient({
                       activeMedia.url,
                       activeMedia.cloudinaryUrl,
                       activeMedia.cloudinaryPublicId,
-                      1500
+                      840
                     )}
                     alt={activeMedia.altText || product.title}
                     fill
@@ -944,7 +944,7 @@ export function ProductDetailClient({
                 activeMedia.url,
                 activeMedia.cloudinaryUrl,
                 activeMedia.cloudinaryPublicId,
-                1920
+                1500
               )}
               alt={activeMedia.altText || product.title}
               fill

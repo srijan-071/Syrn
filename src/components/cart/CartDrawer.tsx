@@ -197,6 +197,8 @@ export function CartDrawer() {
                   <div className="relative flex-1">
                     <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#302723]/45" />
                     <input
+                      id="cart-coupon-code"
+                      name="couponCode"
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}

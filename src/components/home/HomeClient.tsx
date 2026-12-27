@@ -357,7 +357,7 @@ export function HomeClient({
               <div className="relative aspect-[3/4] bg-[#E8DDD2] overflow-hidden rounded-t-full mb-3 border border-[#E8DDD2]">
                 {cat.imageUrl && (
                   <Image
-                    src={getOptimizedImageUrl(cat.imageUrl, null, null, 520)}
+                    src={getOptimizedImageUrl(cat.imageUrl, null, null, 360)}
                     alt={cat.title}
                     fill
                     sizes="(max-width: 640px) 45vw, 180px"
@@ -436,7 +436,7 @@ export function HomeClient({
           <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-7 relative aspect-[4/3] lg:aspect-[5/4] overflow-hidden">
               <Image
-                src={getOptimizedImageUrl(editorialBanner.desktopImgUrl, null, null, 1400)}
+                src={getOptimizedImageUrl(editorialBanner.desktopImgUrl, null, null, 960)}
                 alt={editorialBanner.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 60vw"
@@ -550,10 +550,9 @@ export function HomeClient({
               >
                 {(col.cloudinaryUrl || col.imageUrl) && (
                   <Image
-                    src={getOptimizedImageUrl(col.imageUrl, col.cloudinaryUrl, null, 1200)}
+                    src={getOptimizedImageUrl(col.imageUrl, col.cloudinaryUrl, null, 640)}
                     alt={col.title}
                     fill
-                    quality={90}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
@@ -644,7 +643,7 @@ export function HomeClient({
           <div className="lg:col-span-6 relative aspect-[4/5] bg-[#E8DDD2] overflow-hidden">
             {brandStoryBanner && (
               <Image
-                src={getOptimizedImageUrl(brandStoryBanner.desktopImgUrl, null, null, 1200)}
+                src={getOptimizedImageUrl(brandStoryBanner.desktopImgUrl, null, null, 780)}
                 alt={brandStoryBanner.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -775,10 +774,9 @@ export function HomeClient({
                 className="group relative aspect-[3/4] overflow-hidden bg-[#E8DDD2]"
               >
                 <Image
-                  src={getOptimizedImageUrl(tile.desktopImgUrl, null, null, 1200)}
+                  src={getOptimizedImageUrl(tile.desktopImgUrl, null, null, 480)}
                   alt={tile.title}
                   fill
-                  quality={90}
                   sizes="(max-width: 640px) 50vw, 280px"
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 />

@@ -85,6 +85,12 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={`${cormorant.variable} ${jakarta.variable} antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://syrn.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://syrn.com" />
+        <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://cdn.shopify.com" />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#F8F5F0] text-[#302723]">
         <script
           type="application/ld+json"

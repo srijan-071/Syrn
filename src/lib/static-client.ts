@@ -109,6 +109,21 @@ const REV_KEY = "syrn_static_reviews_v1";
 
 export async function staticGetCartState(): Promise<CartSummary> {
   const stored = readJson<StoredCartState>(CART_KEY, { items: [], couponCode: null });
+  if (stored.items.length === 0) {
+    return {
+      items: [],
+      itemCount: 0,
+      subtotalCents: 0,
+      discountCents: 0,
+      appliedCoupon: null,
+      shippingCents: 0,
+      taxCents: 0,
+      totalCents: 0,
+      freeShippingThresholdCents: 7500,
+      remainingForFreeShippingCents: 7500,
+      freeShippingProgress: 0,
+    };
+  }
   const bundle = await loadStaticStoreData();
 
   const variantLookup = new Map<
