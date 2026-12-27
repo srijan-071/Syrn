@@ -1,114 +1,35 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { compareSizes } from "./format";
+import {
+  CATEGORY_DEFINITIONS,
+  CATEGORY_SHOWCASE_SLUGS,
+  CollectionFilterParams,
+  FEATURED_HOMEPAGE_HANDLES,
+  MATERIAL_KEYWORDS,
+  NAV_COLLECTION_HANDLES,
+  OCCASION_COLLECTION_MAP,
+  POPULAR_SEARCHES,
+  SortOption,
+} from "./catalog-constants";
+import {
+  staticGetActiveBanners,
+  staticGetAllCollectionHandles,
+  staticGetAllProductSlugs,
+  staticGetAllSitePageSlugs,
+  staticGetCollectionListing,
+  staticGetHomepageData,
+  staticGetNavCollections,
+  staticGetProductBySlugOrHandle,
+  staticGetSitePage,
+  staticGetSiteSettings,
+  staticSearchCatalog,
+} from "./static-catalog";
 
-export type SortOption = "newest" | "bestselling" | "price-asc" | "price-desc" | "featured";
+export { CATEGORY_DEFINITIONS };
+export type { CollectionFilterParams, SortOption };
 
-export interface CollectionFilterParams {
-  sizes?: string[];
-  colors?: string[];
-  materials?: string[];
-  categories?: string[];
-  minPriceCents?: number;
-  maxPriceCents?: number;
-  inStockOnly?: boolean;
-  sort?: SortOption;
-  page?: number;
-  pageSize?: number;
-}
-
-const OCCASION_COLLECTION_MAP: Record<string, { title: string; description: string; tagMatch: string[]; collections: string[] }> = {
-  "everyday-comfort": {
-    title: "Everyday Comfort",
-    description: "Second-skin modal, brushed cotton, and supportive unlined silhouettes engineered for effortless daily wear.",
-    tagMatch: ["Comfy", "Everyday", "Lounge", "Signature Comfy"],
-    collections: ["comfy", "everyday-bras", "all-nudes"],
-  },
-  "date-night": {
-    title: "Date Night",
-    description: "Sculpting sheer tulle, delicate floral lace, and provocative cutouts crafted for unforgettable evenings.",
-    tagMatch: ["Seductress", "Date Night", "Romantic", "Diamonds"],
-    collections: ["date-night", "seductress", "going-out"],
-  },
-  "bridal": {
-    title: "Bridal",
-    description: "Luminous ivory silks, heirloom-inspired lace, and delicate tulle essentials for every bridal moment.",
-    tagMatch: ["Bridal", "Ivory", "Pillow Fight"],
-    collections: ["bridal-edit"],
-  },
-  "special-gifts": {
-    title: "Special Gifts",
-    description: "Curated multi-piece lingerie sets, signature gift bags, and keepsake silhouettes ready to wrap.",
-    tagMatch: ["Gift", "Set"],
-    collections: ["gift-shop", "gifts-bundles", "gifts-romantic", "gifts-seductress", "gifts-lounge"],
-  },
-  "weekend-lounge": {
-    title: "Weekend Lounge",
-    description: "Relaxed ribbed knits, plush loungewear, and ultra-soft sleep sets designed for slow mornings.",
-    tagMatch: ["Comfy", "Sleep", "Lounge", "Hibernation Nation"],
-    collections: ["comfy", "hibernation-nation", "come-home-to-me", "knit-boxers"],
-  },
-};
-
-export const CATEGORY_DEFINITIONS: Record<string, { title: string; description: string; categories?: string[]; productTypes?: string[] }> = {
-  "all": {
-    title: "Shop All",
-    description: "Explore the complete SYRN collection—from 44-size engineered bras and sheer lace bodysuits to signature loungewear.",
-  },
-  "new-arrivals": {
-    title: "New Arrivals",
-    description: "The latest silhouettes, seasonal colorways, and limited-edition capsules fresh from the SYRN atelier.",
-  },
-  "bestsellers": {
-    title: "Bestsellers",
-    description: "Signature SYRN icons most loved for second-skin comfort, architectural lift, and intricate lace detailing.",
-  },
-  "bras": {
-    title: "Bras",
-    description: "Precision-engineered bras offered across up to 44 band-and-cup sizes, uniting sculpted support with weightless beauty.",
-    categories: ["bras"],
-  },
-  "bralettes": {
-    title: "Bralettes",
-    description: "Wire-free lace, mesh, and modal bralettes with tailored DD+ and DDD+ proportions for natural lift.",
-    categories: ["bralettes"],
-  },
-  "panties": {
-    title: "Panties",
-    description: "Featherlight thongs, cheeky hipsters, bikinis, and high-waisted briefs crafted with 100% cotton gussets.",
-    categories: ["panties"],
-  },
-  "lingerie": {
-    title: "Lingerie",
-    description: "Romantic slips, sheer skirts, garter belts, and artisanal intimate separates designed to layer or stand alone.",
-    categories: ["lingerie", "bras", "bralettes", "panties", "corsets", "bodysuits"],
-  },
-  "corsets": {
-    title: "Corsets & Basques",
-    description: "Boneless and structured corsets, bustiers, and basques tailored to contour the waist and frame the décolletage.",
-    categories: ["corsets"],
-  },
-  "bodysuits": {
-    title: "Bodysuits",
-    description: "Statement halter, plunge, and sheer-lace bodysuits made to transition effortlessly from boudoir to evening.",
-    categories: ["bodysuits"],
-  },
-  "lounge-sleep": {
-    title: "Lounge & Sleep",
-    description: "Soft-touch loungewear, boyfriend tees, knit boxers, and relaxed sleep silhouettes for effortless comfort.",
-    categories: ["lounge-sleep"],
-  },
-  "sets": {
-    title: "Matching Sets",
-    description: "Harmonized two-, three-, and four-piece lingerie and loungewear sets paired by silhouette and shade.",
-    categories: ["sets"],
-  },
-  "accessories": {
-    title: "Accessories",
-    description: "Garter belts, hosiery, satin eye masks, gift bags, and finishing accents designed to complete the look.",
-    categories: ["accessories"],
-  },
-};
+const USE_STATIC = process.env.GITHUB_PAGES === "true";
 
 export const PRODUCT_CARD_INCLUDE = {
   colorways: {
@@ -162,6 +83,7 @@ export type ProductCardRecord = Prisma.ProductGetPayload<{
 }>;
 
 export async function getSiteSettings() {
+  if (USE_STATIC) return staticGetSiteSettings();
   const existing = await prisma.siteSettings.findUnique({ where: { id: "default" } });
   if (existing) return existing;
   return {
@@ -190,7 +112,52 @@ export async function getSiteSettings() {
   };
 }
 
+export async function getNavCollections() {
+  if (USE_STATIC) return staticGetNavCollections();
+  return prisma.collection.findMany({
+    where: {
+      handle: { in: NAV_COLLECTION_HANDLES },
+    },
+    select: { handle: true, title: true, imageUrl: true },
+  });
+}
+
+export async function getSitePageBySlug(slug: string) {
+  if (USE_STATIC) return staticGetSitePage(slug);
+  return prisma.sitePage.findUnique({
+    where: { slug, isPublished: true },
+  });
+}
+
+export async function getAboutPageContent() {
+  if (USE_STATIC) {
+    return {
+      page: staticGetSitePage("about-us"),
+      banners: staticGetActiveBanners(),
+    };
+  }
+  const [page, banners] = await Promise.all([
+    prisma.sitePage.findUnique({ where: { slug: "about-us" } }),
+    prisma.siteBanner.findMany({ where: { isActive: true } }),
+  ]);
+  return { page, banners };
+}
+
+export async function getFaqPageContent() {
+  if (USE_STATIC) return staticGetSitePage("faq");
+  return prisma.sitePage.findUnique({ where: { slug: "faq" } });
+}
+
+export function getStaticRouteHandles() {
+  return {
+    collections: staticGetAllCollectionHandles(),
+    products: staticGetAllProductSlugs(),
+    pages: staticGetAllSitePageSlugs(),
+  };
+}
+
 export async function getHomepageData() {
+  if (USE_STATIC) return staticGetHomepageData();
   const [settings, banners, featuredCollections, newArrivals, bestsellers, matchingSets, categoryShowcase] =
     await Promise.all([
       getSiteSettings(),
@@ -201,7 +168,7 @@ export async function getHomepageData() {
       prisma.collection.findMany({
         where: {
           handle: {
-            in: ["seductress", "romantic", "comfy", "playful", "bridal-edit", "all-nudes", "corsets-bodysuits", "my-first-rodeo"],
+            in: FEATURED_HOMEPAGE_HANDLES,
           },
         },
         orderBy: { displayOrder: "asc" },
@@ -228,7 +195,7 @@ export async function getHomepageData() {
         include: PRODUCT_CARD_INCLUDE,
       }),
       Promise.all(
-        ["bras", "bralettes", "panties", "sets", "corsets", "bodysuits", "lounge-sleep", "accessories"].map(async (cat) => {
+        CATEGORY_SHOWCASE_SLUGS.map(async (cat) => {
           const item = await prisma.product.findFirst({
             where: { status: "ACTIVE", category: cat },
             orderBy: { isBestseller: "desc" },
@@ -280,6 +247,7 @@ export async function getHomepageData() {
 }
 
 export async function getCollectionListing(handle: string, filters: CollectionFilterParams = {}) {
+  if (USE_STATIC) return staticGetCollectionListing(handle, filters);
   const normalized = handle.toLowerCase();
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(48, Math.max(1, filters.pageSize ?? 24));
@@ -376,7 +344,7 @@ export async function getCollectionListing(handle: string, filters: CollectionFi
   let minPrice = Infinity;
   let maxPrice = 0;
 
-  const MATERIAL_KEYWORDS = ["Lace", "Polyamide", "Cotton", "Modal", "Satin", "Silk", "Tulle", "Mesh", "Elastane", "Nylon", "Polyester"];
+  // Keywords imported cleanly from catalog-constants
 
   for (const fp of facetProducts) {
     categorySet.add(fp.category);
@@ -451,6 +419,7 @@ export async function getCollectionListing(handle: string, filters: CollectionFi
 }
 
 export async function getProductBySlugOrHandle(slugOrHandle: string) {
+  if (USE_STATIC) return staticGetProductBySlugOrHandle(slugOrHandle);
   let product = await prisma.product.findUnique({
     where: { slug: slugOrHandle },
     include: {
@@ -540,8 +509,9 @@ export async function getProductBySlugOrHandle(slugOrHandle: string) {
 }
 
 export async function searchCatalog(query: string, limit = 16) {
+  if (USE_STATIC) return staticSearchCatalog(query, limit);
   const q = query.trim();
-  const popularSearches = ["Plunge Bra", "Lace Bodysuit", "Corset", "Seductress Set", "Thong", "Bralette", "Silk", "After Dark"];
+  const popularSearches = POPULAR_SEARCHES;
   if (!q) {
     return {
       products: [],

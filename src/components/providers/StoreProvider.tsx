@@ -1,6 +1,17 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  IS_STATIC_EXPORT,
+  staticAddToCart,
+  staticApplyCoupon,
+  staticGetCartState,
+  staticGetCurrentUser,
+  staticGetWishlistIds,
+  staticRemoveCartItem,
+  staticToggleWishlist,
+  staticUpdateCartItem,
+} from "@/lib/static-client";
 
 export interface CartItemView {
   id: string;
@@ -103,6 +114,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshCart = useCallback(async () => {
+    if (IS_STATIC_EXPORT) {
+      setCart(await staticGetCartState());
+      return;
+    }
     try {
       const res = await fetch("/api/cart", { cache: "no-store" });
       if (res.ok) {
@@ -114,6 +129,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
+    if (IS_STATIC_EXPORT) {
+      setUser(staticGetCurrentUser());
+      return;
+    }
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       if (res.ok) {
@@ -127,6 +146,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    if (IS_STATIC_EXPORT) {
+      staticGetCartState().then((d) => {
+        if (!active) return;
+        setCart(d);
+        setWishlistIds(staticGetWishlistIds());
+        setUser(staticGetCurrentUser());
+      });
+      return () => {
+        active = false;
+      };
+    }
     fetch("/api/cart", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -152,6 +182,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     async (variantId: string, quantity = 1, openDrawer = true): Promise<boolean> => {
+      if (IS_STATIC_EXPORT) {
+        const res = await staticAddToCart(variantId, quantity);
+        if (!res.ok) {
+          showToast(res.error);
+          return false;
+        }
+        setCart(res.cart);
+        if (openDrawer) setCartOpen(true);
+        else showToast("Added to your bag");
+        return true;
+      }
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -172,6 +213,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const updateCartItem = useCallback(
     async (itemId: string, quantity: number) => {
+      if (IS_STATIC_EXPORT) {
+        const res = await staticUpdateCartItem(itemId, quantity);
+        setCart(res.cart);
+        return;
+      }
       const res = await fetch("/api/cart", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -188,6 +234,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeCartItem = useCallback(async (itemId: string) => {
+    if (IS_STATIC_EXPORT) {
+      setCart(await staticRemoveCartItem(itemId));
+      return;
+    }
     const res = await fetch(`/api/cart?itemId=${encodeURIComponent(itemId)}`, {
       method: "DELETE",
     });
@@ -197,6 +247,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const applyCoupon = useCallback(async (code: string | null) => {
+    if (IS_STATIC_EXPORT) {
+      const res = await staticApplyCoupon(code);
+      if (!res.ok) return { ok: false, error: res.error };
+      setCart(res.cart);
+      return { ok: true };
+    }
     const res = await fetch("/api/cart", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -213,6 +269,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const toggleWishlist = useCallback(
     async (productId: string, variantId?: string) => {
       const wasIn = wishlistIds.includes(productId);
+      if (IS_STATIC_EXPORT) {
+        const nextIds = staticToggleWishlist(productId);
+        setWishlistIds(nextIds);
+        showToast(wasIn ? "Removed from wishlist" : "Saved to wishlist");
+        return;
+      }
       setWishlistIds((prev) =>
         wasIn ? prev.filter((id) => id !== productId) : [productId, ...prev]
       );

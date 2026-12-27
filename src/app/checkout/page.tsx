@@ -7,6 +7,7 @@ import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { formatPrice } from "@/lib/format";
 import { getOptimizedImageUrl } from "@/lib/media";
+import { IS_STATIC_EXPORT, staticPlaceSandboxOrder } from "@/lib/static-client";
 
 interface ConfirmedOrder {
   orderNumber: string;
@@ -54,6 +55,7 @@ export default function CheckoutPage() {
   const resolvedLastName = lastName ?? user?.lastName ?? "";
 
   useEffect(() => {
+    if (IS_STATIC_EXPORT) return;
     fetch("/api/checkout")
       .then((r) => r.json())
       .then((d) => {
@@ -79,6 +81,21 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = await staticPlaceSandboxOrder({
+          email: resolvedEmail,
+          shippingMethod,
+        });
+        if (!res.ok) {
+          showToast(res.error);
+          setSubmitting(false);
+          return;
+        }
+        setConfirmedOrder(res.order);
+        await refreshCart();
+        return;
+      }
+
       const payload = {
         email: resolvedEmail,
         phone: resolvedPhone,

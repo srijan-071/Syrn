@@ -9,6 +9,7 @@ import { useStore } from "@/components/providers/StoreProvider";
 import { formatPrice } from "@/lib/format";
 import { getOptimizedImageUrl } from "@/lib/media";
 import { ProductCardData } from "@/components/catalog/ProductCard";
+import { IS_STATIC_EXPORT, staticSearchClient } from "@/lib/static-client";
 
 interface SearchResult {
   products: ProductCardData[];
@@ -47,9 +48,13 @@ export function SearchOverlay() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=8`);
-        if (res.ok) {
-          setResult(await res.json());
+        if (IS_STATIC_EXPORT) {
+          setResult(await staticSearchClient(query, 8));
+        } else {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=8`);
+          if (res.ok) {
+            setResult(await res.json());
+          }
         }
       } finally {
         setLoading(false);

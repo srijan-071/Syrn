@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getAboutPageContent } from "@/lib/catalog";
 import { getOptimizedImageUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [page, banners] = await Promise.all([
-    prisma.sitePage.findUnique({ where: { slug: "about-us" } }),
-    prisma.siteBanner.findMany({ where: { isActive: true } }),
-  ]);
+  const { page, banners } = await getAboutPageContent();
 
   const contentJson = (page?.contentJson || {}) as { images?: string[] };
   const heroImg =

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Instagram } from "lucide-react";
+import { IS_STATIC_EXPORT, staticSubscribeNewsletter } from "@/lib/static-client";
 
 export function SiteFooter() {
   const [email, setEmail] = useState("");
@@ -14,6 +15,18 @@ export function SiteFooter() {
     if (!email.trim()) return;
     setStatus("loading");
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = staticSubscribeNewsletter(email);
+        if (res.ok) {
+          setStatus("done");
+          setMessage("Welcome to the SYRN Atelier list.");
+          setEmail("");
+        } else {
+          setStatus("error");
+          setMessage(res.error);
+        }
+        return;
+      }
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

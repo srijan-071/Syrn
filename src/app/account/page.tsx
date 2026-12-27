@@ -14,6 +14,17 @@ import {
 } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { formatPrice } from "@/lib/format";
+import {
+  IS_STATIC_EXPORT,
+  staticAddAddress,
+  staticDeleteAddress,
+  staticGetAddresses,
+  staticGetOrders,
+  staticLoginUser,
+  staticLogoutUser,
+  staticRegisterUser,
+  staticUpdateUserProfile,
+} from "@/lib/static-client";
 
 interface AddressItem {
   id: string;
@@ -83,6 +94,11 @@ function AccountContent() {
   const [addrZip, setAddrZip] = useState("");
 
   const loadAccountData = useCallback(async () => {
+    if (IS_STATIC_EXPORT) {
+      setOrders(staticGetOrders());
+      setAddresses(staticGetAddresses());
+      return;
+    }
     const [ordRes, addrRes] = await Promise.all([
       fetch("/api/account/orders"),
       fetch("/api/account/addresses"),
@@ -100,6 +116,16 @@ function AccountContent() {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    if (IS_STATIC_EXPORT) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setOrders(staticGetOrders());
+        setAddresses(staticGetAddresses());
+      });
+      return () => {
+        active = false;
+      };
+    }
     Promise.all([
       fetch("/api/account/orders").then((r) => (r.ok ? r.json() : null)),
       fetch("/api/account/addresses").then((r) => (r.ok ? r.json() : null)),
@@ -124,6 +150,15 @@ function AccountContent() {
     setAuthBusy(true);
     setAuthMsg(null);
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = staticLoginUser(email, password);
+        if (!res.ok) setAuthMsg(res.error);
+        else {
+          await refreshUser();
+          showToast("Welcome back");
+        }
+        return;
+      }
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -146,6 +181,15 @@ function AccountContent() {
     setAuthBusy(true);
     setAuthMsg(null);
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = staticRegisterUser({ email, password, firstName, lastName, phone });
+        if (!res.ok) setAuthMsg(res.error);
+        else {
+          await refreshUser();
+          showToast("Account created in this browser");
+        }
+        return;
+      }
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -165,6 +209,10 @@ function AccountContent() {
 
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IS_STATIC_EXPORT) {
+      setAuthMsg("Password reset emails require a live server; in static GitHub Pages mode please create a fresh browser session under Register.");
+      return;
+    }
     setAuthBusy(true);
     const res = await fetch("/api/auth/forgot-password", {
       method: "POST",
@@ -194,6 +242,12 @@ function AccountContent() {
   };
 
   const handleLogout = async () => {
+    if (IS_STATIC_EXPORT) {
+      staticLogoutUser();
+      await refreshUser();
+      showToast("Signed out");
+      return;
+    }
     await fetch("/api/auth/logout", { method: "POST" });
     await refreshUser();
     showToast("Signed out");
@@ -201,6 +255,12 @@ function AccountContent() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IS_STATIC_EXPORT) {
+      staticUpdateUserProfile({ firstName: resolvedFirst, lastName: resolvedLast, phone: resolvedPhone });
+      await refreshUser();
+      showToast("Profile updated");
+      return;
+    }
     const res = await fetch("/api/account/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -215,6 +275,25 @@ function AccountContent() {
   const handleAddAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (IS_STATIC_EXPORT) {
+      setAddresses(
+        staticAddAddress({
+          label: addrLabel,
+          firstName: resolvedFirst || user.firstName,
+          lastName: resolvedLast || user.lastName,
+          line1: addrLine1,
+          city: addrCity,
+          state: addrState,
+          postalCode: addrZip,
+        })
+      );
+      setAddrLine1("");
+      setAddrCity("");
+      setAddrState("");
+      setAddrZip("");
+      showToast("Address saved");
+      return;
+    }
     const res = await fetch("/api/account/addresses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -241,6 +320,10 @@ function AccountContent() {
   };
 
   const handleDeleteAddress = async (id: string) => {
+    if (IS_STATIC_EXPORT) {
+      setAddresses(staticDeleteAddress(id));
+      return;
+    }
     await fetch(`/api/account/addresses?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     await loadAccountData();
   };

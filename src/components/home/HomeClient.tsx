@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ProductCard, ProductCardData } from "@/components/catalog/ProductCard";
 import { getOptimizedImageUrl } from "@/lib/media";
+import { IS_STATIC_EXPORT, staticSubscribeNewsletter } from "@/lib/static-client";
 
 interface BannerRecord {
   id: string;
@@ -158,6 +159,18 @@ export function HomeClient({
     e.preventDefault();
     setNewsletterStatus("loading");
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = staticSubscribeNewsletter(newsletterEmail);
+        if (res.ok) {
+          setNewsletterStatus("done");
+          setNewsletterMsg("You are subscribed. Welcome to SYRN.");
+          setNewsletterEmail("");
+        } else {
+          setNewsletterStatus("error");
+          setNewsletterMsg(res.error);
+        }
+        return;
+      }
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

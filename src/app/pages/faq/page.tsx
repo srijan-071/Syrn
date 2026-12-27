@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getFaqPageContent } from "@/lib/catalog";
 import { stripHtml } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqPage() {
-  const page = await prisma.sitePage.findUnique({ where: { slug: "faq" } });
+  const page = await getFaqPageContent();
   const contentJson = (page?.contentJson || {}) as {
     categories?: Record<string, { question: string; answer: string }[]>;
   };

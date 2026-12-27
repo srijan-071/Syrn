@@ -19,6 +19,9 @@
 
 # production
 /build
+/.gh-pages-tmp
+/out
+/public/static-store-data.json
 
 # misc
 .DS_Store

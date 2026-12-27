@@ -1,9 +1,18 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCollectionListing, SortOption } from "@/lib/catalog";
+import {
+  getCollectionListing,
+  getStaticRouteHandles,
+  SortOption,
+} from "@/lib/catalog";
 import { CollectionExplorer } from "@/components/catalog/CollectionExplorer";
 
 export const dynamic = "force-dynamic";
+
+export function generateStaticParams() {
+  return getStaticRouteHandles().collections.map((handle) => ({ handle }));
+}
 
 interface PageProps {
   params: Promise<{ handle: string }>;
@@ -35,7 +44,7 @@ function asArray(v: string | string[] | undefined): string[] {
 
 export default async function CollectionPage({ params, searchParams }: PageProps) {
   const { handle } = await params;
-  const sp = await searchParams;
+  const sp = process.env.GITHUB_PAGES === "true" ? {} : await searchParams;
 
   const sort = (typeof sp.sort === "string" ? sp.sort : "bestselling") as SortOption;
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : 1));
@@ -79,14 +88,16 @@ export default async function CollectionPage({ params, searchParams }: PageProps
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
-      <CollectionExplorer
-        collection={data.collection}
-        products={data.products}
-        totalCount={data.totalCount}
-        page={data.page}
-        totalPages={data.totalPages}
-        facets={data.facets}
-      />
+      <Suspense fallback={<div className="p-12 text-center text-sm">Loading collection...</div>}>
+        <CollectionExplorer
+          collection={data.collection}
+          products={data.products}
+          totalCount={data.totalCount}
+          page={data.page}
+          totalPages={data.totalPages}
+          facets={data.facets}
+        />
+      </Suspense>
     </>
   );
 }

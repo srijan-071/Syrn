@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, Mail, MessageSquare } from "lucide-react";
+import { IS_STATIC_EXPORT, staticSubmitContact } from "@/lib/static-client";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -18,6 +19,18 @@ export default function ContactPage() {
     setSubmitting(true);
     setError(null);
     try {
+      if (IS_STATIC_EXPORT) {
+        const res = staticSubmitContact({ name, email, orderRef, topic, message });
+        if (!res.ok) setError(res.error);
+        else {
+          setSubmitted(true);
+          setName("");
+          setEmail("");
+          setOrderRef("");
+          setMessage("");
+        }
+        return;
+      }
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

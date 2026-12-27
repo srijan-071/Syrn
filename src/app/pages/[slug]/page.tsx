@@ -1,8 +1,12 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { getSitePageBySlug, getStaticRouteHandles } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
+
+export function generateStaticParams() {
+  return getStaticRouteHandles().pages.map((slug) => ({ slug }));
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -10,7 +14,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const page = await prisma.sitePage.findUnique({ where: { slug } });
+  const page = await getSitePageBySlug(slug);
   if (!page) return { title: "Page Not Found" };
 
   return {
@@ -22,9 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CmsPage({ params }: PageProps) {
   const { slug } = await params;
-  const page = await prisma.sitePage.findUnique({
-    where: { slug, isPublished: true },
-  });
+  const page = await getSitePageBySlug(slug);
   if (!page) notFound();
 
   return (

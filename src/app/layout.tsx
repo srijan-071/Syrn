@@ -6,8 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
-import { getSiteSettings } from "@/lib/catalog";
-import { prisma } from "@/lib/prisma";
+import { getNavCollections, getSiteSettings } from "@/lib/catalog";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -57,25 +56,7 @@ export default async function RootLayout({
 }>) {
   const [settings, navCollections] = await Promise.all([
     getSiteSettings(),
-    prisma.collection.findMany({
-      where: {
-        handle: {
-          in: [
-            "seductress",
-            "romantic",
-            "comfy",
-            "playful",
-            "bras",
-            "bralettes",
-            "panties",
-            "corsets-bodysuits",
-            "sets",
-            "bridal-edit",
-          ],
-        },
-      },
-      select: { handle: true, title: true, imageUrl: true },
-    }),
+    getNavCollections(),
   ]);
   const orgJsonLd = {
     "@context": "https://schema.org",

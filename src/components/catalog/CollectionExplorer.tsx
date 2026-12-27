@@ -9,6 +9,8 @@ import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard, ProductCardData } from "./ProductCard";
 import { formatPrice } from "@/lib/format";
 import { getOptimizedImageUrl } from "@/lib/media";
+import { IS_STATIC_EXPORT, staticFilterCollectionClient } from "@/lib/static-client";
+import type { SortOption } from "@/lib/catalog-constants";
 
 interface FacetColor {
   name: string;
@@ -267,6 +269,42 @@ export function CollectionExplorer({
   const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
 
+  const [staticView, setStaticView] = useState<{
+    products: ProductCardData[];
+    totalCount: number;
+    page: number;
+    totalPages: number;
+  } | null>(null);
+
+  React.useEffect(() => {
+    if (!IS_STATIC_EXPORT) return;
+    let active = true;
+    const minP = searchParams.get("minPrice") || "";
+    const maxP = searchParams.get("maxPrice") || "";
+    staticFilterCollectionClient(collection.handle, {
+      sizes: searchParams.getAll("size"),
+      colors: searchParams.getAll("color"),
+      materials: searchParams.getAll("material"),
+      categories: searchParams.getAll("cat"),
+      minPriceCents: minP ? Number(minP) * 100 : undefined,
+      maxPriceCents: maxP ? Number(maxP) * 100 : undefined,
+      inStockOnly: searchParams.get("inStock") === "true",
+      sort: (searchParams.get("sort") || "bestselling") as SortOption,
+      page: Math.max(1, Number(searchParams.get("page") || page)),
+      pageSize: 24,
+    }).then((res) => {
+      if (active) setStaticView(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [collection.handle, searchParams, page]);
+
+  const activeProducts = IS_STATIC_EXPORT && staticView ? staticView.products : products;
+  const activeTotalCount = IS_STATIC_EXPORT && staticView ? staticView.totalCount : totalCount;
+  const activePage = IS_STATIC_EXPORT && staticView ? staticView.page : page;
+  const activeTotalPages = IS_STATIC_EXPORT && staticView ? staticView.totalPages : totalPages;
+
   const updateParams = (mutate: (params: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams.toString());
     mutate(next);
@@ -341,7 +379,7 @@ export function CollectionExplorer({
               {collection.description}
             </p>
             <p className="text-xs uppercase tracking-[0.2em] text-[#642E3D] pt-1">
-              {totalCount} {totalCount === 1 ? "Style" : "Styles"} Available
+              {activeTotalCount} {activeTotalCount === 1 ? "Style" : "Styles"} Available
             </p>
           </div>
           {collection.bannerUrl && (
@@ -373,7 +411,7 @@ export function CollectionExplorer({
           </button>
 
           <p className="hidden lg:block text-xs uppercase tracking-[0.18em] text-[#302723]/65">
-            Showing {products.length} of {totalCount} pieces
+            Showing {activeProducts.length} of {activeTotalCount} pieces
           </p>
 
           <div className="flex items-center gap-2 ml-auto min-w-0">
@@ -455,7 +493,7 @@ export function CollectionExplorer({
 
           {/* Product Grid */}
           <div className="lg:col-span-9">
-            {products.length === 0 ? (
+            {activeProducts.length === 0 ? (
               <div className="py-20 text-center bg-white border border-[#E8DDD2] space-y-4">
                 <p className="font-editorial text-3xl">
                   No pieces match those filters
@@ -473,29 +511,29 @@ export function CollectionExplorer({
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-10">
-                {products.map((product) => (
+                {activeProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             )}
 
             {/* Pagination */}
-            {totalPages > 1 && (
+            {activeTotalPages > 1 && (
               <div className="mt-14 pt-8 border-t border-[#E8DDD2] flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  disabled={page <= 1}
-                  onClick={() => goToPage(page - 1)}
+                  disabled={activePage <= 1}
+                  onClick={() => goToPage(activePage - 1)}
                   className="inline-flex items-center gap-1 px-4 py-2 border border-[#E8DDD2] text-xs uppercase tracking-widest disabled:opacity-40 hover:border-[#302723]"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Prev
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                {Array.from({ length: activeTotalPages }, (_, i) => i + 1)
                   .filter(
                     (p) =>
                       p === 1 ||
-                      p === totalPages ||
-                      Math.abs(p - page) <= 2
+                      p === activeTotalPages ||
+                      Math.abs(p - activePage) <= 2
                   )
                   .map((p) => (
                     <button
@@ -503,7 +541,7 @@ export function CollectionExplorer({
                       type="button"
                       onClick={() => goToPage(p)}
                       className={`w-9 h-9 text-xs border transition-colors ${
-                        p === page
+                        p === activePage
                           ? "bg-[#302723] text-[#F8F5F0] border-[#302723]"
                           : "border-[#E8DDD2] bg-white hover:border-[#302723]"
                       }`}
@@ -513,8 +551,8 @@ export function CollectionExplorer({
                   ))}
                 <button
                   type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => goToPage(page + 1)}
+                  disabled={activePage >= activeTotalPages}
+                  onClick={() => goToPage(activePage + 1)}
                   className="inline-flex items-center gap-1 px-4 py-2 border border-[#E8DDD2] text-xs uppercase tracking-widest disabled:opacity-40 hover:border-[#302723]"
                 >
                   Next <ChevronRight className="w-3.5 h-3.5" />

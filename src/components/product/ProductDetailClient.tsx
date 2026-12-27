@@ -26,6 +26,7 @@ import { getOptimizedImageUrl, pickBestVideoUrl } from "@/lib/media";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductCard, ProductCardData } from "@/components/catalog/ProductCard";
 import { SizeGuideModal } from "./SizeGuideModal";
+import { IS_STATIC_EXPORT, staticAddReview, staticGetLocalReviews } from "@/lib/static-client";
 
 interface ProductDetailProps {
   product: {
@@ -121,6 +122,18 @@ export function ProductDetailClient({
 
   // Review state
   const [reviews, setReviews] = useState(product.reviews);
+  React.useEffect(() => {
+    if (!IS_STATIC_EXPORT) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const localRevs = staticGetLocalReviews(product.id);
+      if (localRevs.length > 0) setReviews([...localRevs, ...product.reviews]);
+    });
+    return () => {
+      active = false;
+    };
+  }, [product.id, product.reviews]);
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
   const [revName, setRevName] = useState("");
   const [revRating, setRevRating] = useState(5);
@@ -197,6 +210,22 @@ export function ProductDetailClient({
     e.preventDefault();
     setRevSubmitting(true);
     try {
+      if (IS_STATIC_EXPORT) {
+        const rev = staticAddReview(product.id, {
+          authorName: revName,
+          rating: revRating,
+          title: revTitle,
+          body: revBody,
+          fitFeedback: revFit,
+        });
+        setReviews((prev) => [rev, ...prev]);
+        setReviewFormOpen(false);
+        setRevName("");
+        setRevTitle("");
+        setRevBody("");
+        showToast("Review saved in browser session");
+        return;
+      }
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

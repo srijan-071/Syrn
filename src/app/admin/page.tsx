@@ -19,6 +19,11 @@ import {
   AdminMarketingAndCmsTab,
   AdminOrdersTab,
 } from "@/components/admin/AdminOperationsTabs";
+import {
+  IS_STATIC_EXPORT,
+  staticGetAdminOverview,
+  staticLoginUser,
+} from "@/lib/static-client";
 
 interface OverviewData {
   metrics: {
@@ -90,6 +95,14 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (user?.role !== "ADMIN") return;
     let active = true;
+    if (IS_STATIC_EXPORT) {
+      staticGetAdminOverview().then((ov) => {
+        if (active) setOverview(ov);
+      });
+      return () => {
+        active = false;
+      };
+    }
     Promise.all([
       fetch("/api/admin/overview").then((r) => (r.ok ? r.json() : null)),
       fetch("/api/admin/customers").then((r) => (r.ok ? r.json() : null)),
@@ -108,6 +121,11 @@ export default function AdminDashboardPage() {
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginErr(null);
+    if (IS_STATIC_EXPORT) {
+      staticLoginUser(email, password, true);
+      await refreshUser();
+      return;
+    }
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -164,9 +182,21 @@ export default function AdminDashboardPage() {
               type="submit"
               className="w-full py-3.5 bg-[#302723] hover:bg-[#642E3D] text-[#F8F5F0] text-xs uppercase tracking-[0.22em]"
             >
-              Enter Admin Console
+              {IS_STATIC_EXPORT ? "Enter Admin Preview" : "Enter Admin Console"}
             </button>
           </form>
+          {IS_STATIC_EXPORT && (
+            <button
+              type="button"
+              onClick={async () => {
+                staticLoginUser("preview@syrnstyle.shop", "", true);
+                await refreshUser();
+              }}
+              className="w-full py-2.5 border border-[#302723]/30 text-xs uppercase tracking-[0.18em] hover:border-[#302723]"
+            >
+              Open Static Read-Only Admin Preview
+            </button>
+          )}
         </div>
       </div>
     );
@@ -291,9 +321,53 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {tab === "products" && <AdminProductsTab showToast={showToast} />}
-        {tab === "orders" && <AdminOrdersTab showToast={showToast} />}
-        {tab === "cms" && <AdminMarketingAndCmsTab showToast={showToast} />}
+        {IS_STATIC_EXPORT && (
+          <div className="bg-[#E8DDD2]/70 border border-[#C49B98] px-5 py-3.5 text-xs text-[#302723]">
+            <strong>GitHub Pages Static Mode:</strong> Metrics, low-stock alerts, migration audit counts, and local browser orders are shown from the exported catalog snapshot. Server mutations (PostgreSQL writes/uploads) require a live Node.js host.
+          </div>
+        )}
+
+        {tab === "products" && (
+          IS_STATIC_EXPORT ? (
+            <div className="bg-white border border-[#E8DDD2] p-8 text-sm space-y-2">
+              <p className="font-editorial text-2xl">Catalog Snapshot Active ({overview?.metrics.productsCount ?? 161} Products / {overview?.metrics.variantsCount ?? 8437} Variants)</p>
+              <p className="text-[#302723]/75">Direct product mutations require a connected PostgreSQL database host (see DEPLOYMENT.md).</p>
+            </div>
+          ) : (
+            <AdminProductsTab showToast={showToast} />
+          )
+        )}
+        {tab === "orders" && (
+          IS_STATIC_EXPORT ? (
+            <div className="bg-white border border-[#E8DDD2] p-6 space-y-4">
+              <h2 className="font-editorial text-2xl">Local Browser Orders ({overview?.recentOrders.length ?? 0})</h2>
+              {overview && overview.recentOrders.length > 0 ? (
+                <div className="divide-y divide-[#E8DDD2] text-xs">
+                  {overview.recentOrders.map((o) => (
+                    <div key={o.id} className="py-3 flex justify-between">
+                      <span><strong>{o.orderNumber}</strong> · {o.email}</span>
+                      <span>{formatPrice(o.totalCents, true)} ({o.orderStatus})</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#302723]/70">No sandbox orders placed in this browser yet.</p>
+              )}
+            </div>
+          ) : (
+            <AdminOrdersTab showToast={showToast} />
+          )
+        )}
+        {tab === "cms" && (
+          IS_STATIC_EXPORT ? (
+            <div className="bg-white border border-[#E8DDD2] p-8 text-sm space-y-2">
+              <p className="font-editorial text-2xl">CMS Preview Mode</p>
+              <p className="text-[#302723]/75">Coupons active in browser checkout: <code>WELCOME15</code> (15% off $50+) and <code>ATELIER20</code> ($20 off $125+).</p>
+            </div>
+          ) : (
+            <AdminMarketingAndCmsTab showToast={showToast} />
+          )
+        )}
 
         {tab === "customers" && (
           <div className="bg-white border border-[#E8DDD2] overflow-x-auto">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart } from "lucide-react";
 import { ProductCard, ProductCardData } from "@/components/catalog/ProductCard";
 import { useStore } from "@/components/providers/StoreProvider";
+import { IS_STATIC_EXPORT, staticGetWishlistEntries } from "@/lib/static-client";
 
 interface WishlistEntry {
   id: string;
@@ -18,6 +19,15 @@ export default function WishlistPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (IS_STATIC_EXPORT) {
+      staticGetWishlistEntries()
+        .then((list) => {
+          setItems(list);
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+      return;
+    }
     fetch("/api/wishlist", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {

@@ -1,10 +1,14 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductBySlugOrHandle } from "@/lib/catalog";
+import { getProductBySlugOrHandle, getStaticRouteHandles } from "@/lib/catalog";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 import { getOptimizedImageUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
+
+export function generateStaticParams() {
+  return getStaticRouteHandles().products.map((slug) => ({ slug }));
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

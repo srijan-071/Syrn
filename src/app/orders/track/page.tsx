@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 import { formatPrice } from "@/lib/format";
+import { IS_STATIC_EXPORT, staticTrackOrder } from "@/lib/static-client";
 
 interface TrackedOrder {
   orderNumber: string;
@@ -38,6 +39,16 @@ function TrackContent() {
     setLoading(true);
     setError(null);
     try {
+      if (IS_STATIC_EXPORT) {
+        const found = staticTrackOrder(ordNo, em);
+        if (!found) {
+          setOrder(null);
+          setError("Order not found in this browser's GitHub Pages checkout history.");
+        } else {
+          setOrder(found);
+        }
+        return;
+      }
       const res = await fetch(
         `/api/orders/track?orderNumber=${encodeURIComponent(ordNo)}&email=${encodeURIComponent(em)}`
       );
@@ -58,6 +69,22 @@ function TrackContent() {
     const qEmail = sp.get("email");
     if (!qOrd || !qEmail) return;
     let active = true;
+    if (IS_STATIC_EXPORT) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        const found = staticTrackOrder(qOrd, qEmail);
+        if (found) {
+          setOrder(found);
+          setError(null);
+        } else {
+          setOrder(null);
+          setError("Order not found in this browser's GitHub Pages checkout history.");
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
     fetch(
       `/api/orders/track?orderNumber=${encodeURIComponent(qOrd)}&email=${encodeURIComponent(qEmail)}`
     )
