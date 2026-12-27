@@ -1,0 +1,47 @@
+{
+  "name": "syrnstyle-shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:start": "npx prisma dev -d -n syrn -P 5432",
+    "db:stop": "npx prisma dev stop syrn",
+    "db:push": "npx prisma db push",
+    "db:migrate": "npx prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "migrate:catalog": "tsx scripts/import-catalog.ts",
+    "migrate:cloudinary": "tsx scripts/sync-cloudinary.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.2",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.9.0",
+    "framer-motion": "^12.23.24",
+    "jose": "^6.1.3",
+    "lucide-react": "^0.562.0",
+    "next": "16.5.3",
+    "nodemailer": "^7.0.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^20.1.2",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/nodemailer": "^7.0.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prisma": "^6.19.2",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5"
+  }
+}
